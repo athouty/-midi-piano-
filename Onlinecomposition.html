@@ -16,19 +16,14 @@
       user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
-    body.lock-scroll {
-      overflow: hidden !important;
-      touch-action: none !important;
-    }
+    body.lock-scroll { overflow: hidden !important; touch-action: none !important; }
     .toolbar-btn {
       background-color: #2c3a4f;
       border: 1px solid #3f5069;
       color: #f1f5f9;
       transition: all 0.12s;
     }
-    .toolbar-btn:hover {
-      background-color: #3b4d68;
-    }
+    .toolbar-btn:hover { background-color: #3b4d68; }
     .toolbar-btn.active {
       background-color: #2563eb !important;
       border-color: #60a5fa !important;
@@ -45,34 +40,16 @@
       stroke: #a21caf !important;
       filter: drop-shadow(0 0 4px rgba(217, 70, 239, 0.55));
     }
-    .note-playing {
-      fill: #e11d48 !important;
-      stroke: #be123c !important;
-    }
+    .note-playing { fill: #e11d48 !important; stroke: #be123c !important; }
     .note-hidden-edit { opacity: 0.25; }
     .staff-svg-interactive { cursor: crosshair; touch-action: none; }
-    .barline-resizer {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      right: -4px;
-      width: 8px;
-      cursor: col-resize;
-      z-index: 30;
-    }
-    .barline-resizer:hover, .barline-resizer.resizing {
-      background-color: rgba(37, 99, 235, 0.35);
-    }
     @media print {
       body { background: #ffffff !important; padding: 0 !important; }
       .no-print { display: none !important; }
       .note-hidden-print { display: none !important; }
       #paperSheet {
-        box-shadow: none !important;
-        border: none !important;
-        padding: 0 !important;
-        max-width: 100% !important;
-        background: #ffffff !important;
+        box-shadow: none !important; border: none !important;
+        padding: 0 !important; max-width: 100% !important; background: #ffffff !important;
       }
     }
   </style>
@@ -100,9 +77,9 @@
     </div>
   </div>
 
-  <!-- 深色四層專業工具列 (比照參考圖一) -->
+  <!-- 深色四層專業工具列 -->
   <header class="no-print sticky top-0 z-50 bg-[#172132] text-white shadow-xl border-b border-slate-700">
-    <!-- 第一列：主要控制與匯出 -->
+    <!-- 第一列 -->
     <div class="max-w-7xl mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-1.5">
         <span class="text-sm font-black tracking-wide text-amber-300 mr-1.5 hidden sm:inline">🎼 線上打譜</span>
@@ -122,6 +99,7 @@
         <button onclick="openKeySigModal(selM)" class="toolbar-btn text-xs font-bold px-2.5 py-2 rounded-lg">調號</button>
         <button onclick="addMeasure()" class="toolbar-btn text-xs font-bold px-2.5 py-2 rounded-lg">＋ 加小節</button>
         <button onclick="deleteLastMeasure()" class="toolbar-btn text-xs font-bold px-2.5 py-2 rounded-lg">－ 刪小節</button>
+        <button onclick="toggleSystemBreak()" class="toolbar-btn text-xs font-bold px-2.5 py-2 rounded-lg text-cyan-300" title="將目前選取的小節設為本行結尾，下一小節換行">↵ 換行</button>
         <button onclick="openAddPartModal()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-black px-2.5 py-2 rounded-lg">＋ 樂器</button>
         <button onclick="clearScore()" class="bg-rose-800 hover:bg-rose-700 text-white text-xs font-bold px-2.5 py-2 rounded-lg">清空</button>
       </div>
@@ -141,7 +119,7 @@
       </div>
     </div>
 
-    <!-- 第二列：音符時值卡片與編輯記號 -->
+    <!-- 第二列 -->
     <div class="border-t border-slate-700/80 bg-[#1c273a]">
       <div class="max-w-7xl mx-auto px-3 py-2 flex flex-wrap items-center gap-2">
         <div id="durationPalette" class="flex items-center gap-1 overflow-x-auto pb-0.5"></div>
@@ -160,7 +138,7 @@
       </div>
     </div>
 
-    <!-- 第三列：符桿連斷與奏法 -->
+    <!-- 第三列 -->
     <div class="border-t border-slate-700/80 bg-[#172132]">
       <div class="max-w-7xl mx-auto px-3 py-1.5 flex flex-wrap items-center gap-4 text-xs">
         <div class="flex items-center gap-1.5">
@@ -175,10 +153,11 @@
           <button onclick="toggleArticulation('tenuto')" class="toolbar-btn w-8 py-1 rounded-md font-black">−</button>
           <button onclick="toggleArticulation('fermata')" class="toolbar-btn w-8 py-1 rounded-md font-black">𝄐</button>
         </div>
+        <span class="text-[11px] text-slate-400 hidden md:inline">提示：按鍵盤 <strong>C / D / E / F / G / A / B</strong> 直接輸入音符</span>
       </div>
     </div>
 
-    <!-- 第四列：大小聲力度與前後音游標 -->
+    <!-- 第四列 -->
     <div class="border-t border-slate-700/80 bg-[#141d2c]">
       <div class="max-w-7xl mx-auto px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-1 flex-wrap">
@@ -203,34 +182,87 @@
     </div>
   </header>
 
-  <!-- 樂譜紙張編輯區（Finale 米白紙質感） -->
+  <!-- 樂譜紙張編輯區 -->
   <main id="paperSheet" class="paper-finale max-w-6xl mx-auto mt-6 shadow-2xl border border-slate-300 rounded-md p-8 sm:p-12 min-h-[820px]">
     <div class="text-center mb-6 space-y-1">
       <input type="text" id="scoreTitle" value="未命名樂曲" class="w-full text-center text-3xl font-black text-slate-900 bg-transparent focus:outline-none focus:bg-amber-50/70 rounded px-2 py-1">
-      <input type="text" id="scoreSubtitle" value="Subtitle" class="w-full text-center text-sm font-medium text-slate-500 bg-transparent focus:outline-none focus:bg-amber-50/70 rounded px-2">
+      <input type="text" id="scoreSubtitle" value="" placeholder="Subtitle" class="w-full text-center text-sm font-medium text-slate-500 bg-transparent focus:outline-none focus:bg-amber-50/70 rounded px-2">
       <div class="flex justify-end">
-        <input type="text" id="scoreComposer" value="Composer / 高子軒" class="text-right text-sm font-bold text-slate-600 bg-transparent focus:outline-none focus:bg-amber-50/70 rounded px-2 py-0.5">
+        <input type="text" id="scoreComposer" value="" placeholder="Composer / Arranger" class="text-right text-sm font-bold text-slate-600 bg-transparent focus:outline-none focus:bg-amber-50/70 rounded px-2 py-0.5 w-64">
       </div>
     </div>
 
-    <!-- Finale 總譜系統容器 -->
-    <div id="systemsContainer" class="space-y-10 overflow-x-auto pb-4"></div>
+    <div id="systemsContainer" class="space-y-8 overflow-x-auto pb-4"></div>
   </main>
 
-  <!-- 新增樂器彈窗 -->
-  <div id="addPartModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
-      <h3 class="text-base font-black text-slate-900">新增樂器聲部</h3>
-      <div class="grid grid-cols-2 gap-2 text-sm">
-        <button onclick="addPart('Soprano Recorder', 'flute', false)" class="py-2.5 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold transition text-left">🪈 高音直笛</button>
-        <button onclick="addPart('Piano', 'piano', true)" class="py-2.5 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold transition text-left">🎹 鋼琴 (高低音雙行)</button>
-        <button onclick="addPart('Flute', 'flute', false)" class="py-2.5 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold transition text-left">🎵 長笛 (Flute)</button>
-        <button onclick="addPart('Violin', 'violin', false)" class="py-2.5 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold transition text-left">🎻 小提琴 (Violin)</button>
-        <button onclick="addPart('Vocal', 'flute', false)" class="py-2.5 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold transition text-left">🎤 人聲 (Vocal)</button>
-        <button onclick="addPart('Electric Keyboard', 'piano', true)" class="py-2.5 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold transition text-left">🎹 電子琴 (雙行)</button>
+  <!-- 新增樂器分類彈窗（木管、銅管、弦樂、敲擊、鍵盤與人聲） -->
+  <div id="addPartModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-slate-900">新增樂器聲部</h3>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-slate-700 font-black text-xl">✕</button>
       </div>
-      <div class="flex justify-end">
-        <button onclick="closeModals()" class="px-4 py-1.5 text-sm font-bold text-slate-500">取消</button>
+
+      <!-- 木管類 -->
+      <div>
+        <h4 class="text-xs font-black text-slate-500 uppercase tracking-wider mb-2">木管類 (Woodwinds)</h4>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">
+          <button onclick="addPart('Soprano Recorder', 'flute', false, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">🪈 高音直笛</button>
+          <button onclick="addPart('Flute', 'flute', false, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">🎵 長笛 (Flute)</button>
+          <button onclick="addPart('Oboe', 'flute', false, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">雙簧管 (Oboe)</button>
+          <button onclick="addPart('Clarinet', 'flute', false, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">單簧管 (Clarinet)</button>
+          <button onclick="addPart('Bassoon', 'bassoon', false, 'bass')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">低音管 (Bassoon)</button>
+          <button onclick="addPart('Alto Saxophone', 'brass', false, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">🎷 中音薩克斯風</button>
+        </div>
+      </div>
+
+      <!-- 銅管類 -->
+      <div>
+        <h4 class="text-xs font-black text-slate-500 uppercase tracking-wider mb-2">銅管類 (Brass)</h4>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
+          <button onclick="addPart('Trumpet', 'brass', false, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">🎺 小號</button>
+          <button onclick="addPart('French Horn', 'brass', false, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">法國號</button>
+          <button onclick="addPart('Trombone', 'brass', false, 'bass')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">長號</button>
+          <button onclick="addPart('Tuba', 'brass', false, 'bass')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">低音號</button>
+        </div>
+      </div>
+
+      <!-- 弦樂類 -->
+      <div>
+        <h4 class="text-xs font-black text-slate-500 uppercase tracking-wider mb-2">弦樂類 (Strings)</h4>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">
+          <button onclick="addPart('Violin', 'violin', false, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">🎻 小提琴</button>
+          <button onclick="addPart('Viola', 'violin', false, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">中提琴</button>
+          <button onclick="addPart('Cello', 'violin', false, 'bass')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">大提琴</button>
+          <button onclick="addPart('Double Bass', 'violin', false, 'bass')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">低音提琴</button>
+          <button onclick="addPart('Guitar', 'piano', false, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">🎸 吉他</button>
+        </div>
+      </div>
+
+      <!-- 敲擊類 -->
+      <div>
+        <h4 class="text-xs font-black text-slate-500 uppercase tracking-wider mb-2">敲擊類 (Percussion)</h4>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
+          <button onclick="addPart('Xylophone', 'perc', false, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">木琴</button>
+          <button onclick="addPart('Glockenspiel', 'perc', false, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">鐵琴</button>
+          <button onclick="addPart('Timpani', 'perc', false, 'bass')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">定音鼓</button>
+          <button onclick="addPart('Drums / Perc.', 'perc', false, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">🥁 打擊樂</button>
+        </div>
+      </div>
+
+      <!-- 鍵盤與人聲 -->
+      <div>
+        <h4 class="text-xs font-black text-slate-500 uppercase tracking-wider mb-2">鍵盤與人聲 (Keyboard & Vocals)</h4>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">
+          <button onclick="addPart('Piano', 'piano', true, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">🎹 鋼琴 (高低音雙行)</button>
+          <button onclick="addPart('Keyboard', 'piano', true, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">🎹 電子琴 (雙行)</button>
+          <button onclick="addPart('Organ', 'brass', true, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">管風琴 (雙行)</button>
+          <button onclick="addPart('Soprano', 'flute', false, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">🎤 女高音 (Soprano)</button>
+          <button onclick="addPart('Alto', 'flute', false, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">女低音 (Alto)</button>
+          <button onclick="addPart('Tenor', 'flute', false, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">男高音 (Tenor)</button>
+          <button onclick="addPart('Bass', 'bassoon', false, 'bass')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">男低音 (Bass)</button>
+          <button onclick="addPart('Chorus', 'flute', false, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">合唱團 (Chorus)</button>
+        </div>
       </div>
     </div>
   </div>
@@ -264,7 +296,6 @@
   </div>
 
   <script>
-    // 高音譜號與低音譜號獨立座標系 (五線譜線位置皆為 20, 30, 40, 50, 60 -> 間距 10px，半階 5px)
     const TREBLE_STEPS = [
       { key: "C4", y: 70, ledger: [70] }, { key: "D4", y: 65, ledger: [] }, { key: "E4", y: 60, ledger: [] },
       { key: "F4", y: 55, ledger: [] }, { key: "G4", y: 50, ledger: [] }, { key: "A4", y: 45, ledger: [] },
@@ -307,10 +338,7 @@
       if (num === 9) return `<div class="text-lg font-black italic leading-none h-7 flex items-center">3</div>`;
       const isHollow = num >= 6, hasStem = num <= 6, flags = { 1: 4, 2: 3, 3: 2, 4: 1 }[num] || 0;
       let svg = `<svg width="24" height="28" viewBox="0 0 24 30" class="mx-auto">`;
-      if (num === 8) {
-        svg += `<line x1="4" y1="17" x2="4" y2="25" stroke="currentColor" stroke-width="1.6"/>`;
-        svg += `<line x1="20" y1="17" x2="20" y2="25" stroke="currentColor" stroke-width="1.6"/>`;
-      }
+      if (num === 8) { svg += `<line x1="4" y1="17" x2="4" y2="25" stroke="currentColor" stroke-width="1.6"/><line x1="20" y1="17" x2="20" y2="25" stroke="currentColor" stroke-width="1.6"/>`; }
       svg += `<ellipse cx="11" cy="21" rx="4.5" ry="3.2" transform="rotate(-18 11 21)" fill="${isHollow ? 'none' : 'currentColor'}" stroke="currentColor" stroke-width="1.6"/>`;
       if (hasStem) {
         svg += `<line x1="15" y1="21" x2="15" y2="3" stroke="currentColor" stroke-width="1.6"/>`;
@@ -335,7 +363,6 @@
       });
     }
 
-    // 預設資料結構：每個樂器支援單行或雙行大譜表 (staves)
     function createEmptyMeasure(num = 4, den = 4, keyFifths = 0, widthPx = 155) {
       return { num, den, keyFifths, widthPx, notes: [] };
     }
@@ -345,25 +372,33 @@
         staves: [{ clef: "treble", measures: Array.from({ length: 6 }, (_, i) => createEmptyMeasure(4, 4, 0, i === 0 ? 185 : 135)) }]
       }
     ];
+    // 換行點集合（紀錄在第幾小節後強制換行，例如 Set([3]) 表示第 4 小節結束後換行）
+    let systemBreaks = new Set();
 
     let selP = 0, selS = 0, selM = 0, selN = -1, currentNumKey = 5, editingModalM = 0;
     let undoStack = [], redoStack = [];
 
     function pushUndo() {
-      undoStack.push(JSON.stringify(scoreParts));
-      if (undoStack.length > 40) undoStack.shift();
-      redoStack = [];
+      undoStack.push(JSON.stringify({ scoreParts, systemBreaks: Array.from(systemBreaks) }));
+      if (undoStack.length > 40) undoStack.shift(); redoStack = [];
     }
     function undo() {
-      if (undoStack.length === 0) return;
-      redoStack.push(JSON.stringify(scoreParts));
-      scoreParts = JSON.parse(undoStack.pop());
-      renderScore();
+      if (!undoStack.length) return;
+      redoStack.push(JSON.stringify({ scoreParts, systemBreaks: Array.from(systemBreaks) }));
+      const s = JSON.parse(undoStack.pop()); scoreParts = s.scoreParts; systemBreaks = new Set(s.systemBreaks || []); renderScore();
     }
     function redo() {
-      if (redoStack.length === 0) return;
-      undoStack.push(JSON.stringify(scoreParts));
-      scoreParts = JSON.parse(redoStack.pop());
+      if (!redoStack.length) return;
+      undoStack.push(JSON.stringify({ scoreParts, systemBreaks: Array.from(systemBreaks) }));
+      const s = JSON.parse(redoStack.pop()); scoreParts = s.scoreParts; systemBreaks = new Set(s.systemBreaks || []); renderScore();
+    }
+
+    function toggleSystemBreak() {
+      const mCount = scoreParts[0]?.staves[0]?.measures.length || 0;
+      if (selM >= mCount - 1) return;
+      pushUndo();
+      if (systemBreaks.has(selM)) systemBreaks.delete(selM);
+      else systemBreaks.add(selM);
       renderScore();
     }
 
@@ -377,13 +412,11 @@
       return Array.isArray(note.pitches) && note.pitches.length ? note.pitches : [{ stepKey: note.stepKey || "G4", acc: "" }];
     }
 
-    // 需求 8：當跳到後面小節打譜時，自動將前面未打完的小節補上休止符！
     function autoFillRestsBefore(pIdx, sIdx, targetMIdx) {
-      const staff = scoreParts[pIdx]?.staves[sIdx];
-      if (!staff) return;
+      const staff = scoreParts[pIdx]?.staves[sIdx]; if (!staff) return;
       for (let m = 0; m < targetMIdx; m++) {
         const mObj = staff.measures[m];
-        if (!mObj || mObj.notes.length === 0) continue; // 完全空白小節原本就顯示全休止符
+        if (!mObj || mObj.notes.length === 0) continue;
         let remain = Number((getMeasureMaxBeats(mObj) - getMeasureTotalBeats(mObj)).toFixed(4));
         const units = [
           { beats: 4, type: "whole", numKey: 7 }, { beats: 2, type: "half", numKey: 6 },
@@ -391,59 +424,45 @@
           { beats: 0.25, type: "16th", numKey: 3 }, { beats: 0.125, type: "32nd", numKey: 2 }
         ];
         while (remain > 0.001) {
-          const u = units.find(x => x.beats <= remain + 0.001);
-          if (!u) break;
-          mObj.notes.push({
-            numKey: u.numKey, type: u.type, beats: u.beats, dotted: false,
-            pitches: [], isRest: true, hidden: false, tie: false, triplet: false,
-            breakBeam: false, articulation: "", dynamic: "", lyric: ""
-          });
+          const u = units.find(x => x.beats <= remain + 0.001); if (!u) break;
+          mObj.notes.push({ numKey: u.numKey, type: u.type, beats: u.beats, dotted: false, pitches: [], isRest: true, hidden: false, tie: false, triplet: false, breakBeam: false, articulation: "", dynamic: "", lyric: "" });
           remain = Number((remain - u.beats).toFixed(4));
         }
       }
     }
 
     // ================= Tone.js 開源音源 =================
-    let pianoSampler = null, fluteSynth = null, violinSynth = null, audioInited = false;
+    let synths = {}, pianoSampler = null, audioInited = false;
     async function initAudio() {
       if (audioInited) return;
       await Tone.start();
       pianoSampler = new Tone.Sampler({ urls: { "C3": "C3.mp3", "C4": "C4.mp3", "F#4": "Fs4.mp3", "A4": "A4.mp3", "C5": "C5.mp3" }, baseUrl: "https://tonejs.github.io/audio/salamander/" }).toDestination();
-      fluteSynth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: "triangle" }, envelope: { attack: 0.05, decay: 0.15, sustain: 0.85, release: 0.25 } }).toDestination();
-      violinSynth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: "sawtooth" }, envelope: { attack: 0.08, decay: 0.2, sustain: 0.75, release: 0.3 } }).toDestination();
+      synths.flute = new Tone.PolySynth(Tone.Synth, { oscillator: { type: "triangle" }, envelope: { attack: 0.05, decay: 0.15, sustain: 0.85, release: 0.25 } }).toDestination();
+      synths.violin = new Tone.PolySynth(Tone.Synth, { oscillator: { type: "sawtooth" }, envelope: { attack: 0.08, decay: 0.2, sustain: 0.75, release: 0.3 } }).toDestination();
+      synths.brass = new Tone.PolySynth(Tone.Synth, { oscillator: { type: "sawtooth" }, envelope: { attack: 0.06, decay: 0.1, sustain: 0.8, release: 0.2 } }).toDestination();
+      synths.bassoon = new Tone.PolySynth(Tone.Synth, { oscillator: { type: "square" }, envelope: { attack: 0.06, decay: 0.15, sustain: 0.75, release: 0.25 } }).toDestination();
+      synths.perc = new Tone.PolySynth(Tone.Synth, { oscillator: { type: "sine" }, envelope: { attack: 0.005, decay: 0.18, sustain: 0.05, release: 0.15 } }).toDestination();
       audioInited = true;
     }
     async function playChord(pitches, inst = "flute", dur = 0.35, velocity = 0.7) {
-      if (!pitches || pitches.length === 0) return;
+      if (!pitches || !pitches.length) return;
       await initAudio();
       const names = pitches.map(p => p.stepKey[0] + (p.acc || "") + p.stepKey.slice(-1));
       if (inst === "piano" && pianoSampler?.loaded) pianoSampler.triggerAttackRelease(names, dur, undefined, velocity);
-      else if (inst === "violin" && violinSynth) violinSynth.triggerAttackRelease(names, dur, undefined, velocity * 0.65);
-      else if (fluteSynth) fluteSynth.triggerAttackRelease(names, dur, undefined, velocity);
+      else (synths[inst] || synths.flute).triggerAttackRelease(names, dur, undefined, velocity * (inst === "brass" || inst === "violin" ? 0.55 : 0.8));
     }
 
-    // ================= 新增/移除樂器（鋼琴自動為高低音雙行） =================
     function openAddPartModal() { document.getElementById("addPartModal").classList.remove("hidden"); }
-    function addPart(name, inst, isGrand) {
+    function addPart(name, inst, isGrand, clef = "treble") {
       pushUndo();
       const refMeasures = scoreParts[0]?.staves[0]?.measures || Array.from({ length: 6 }, (_, i) => createEmptyMeasure(4, 4, 0, i === 0 ? 185 : 135));
       const cloneM = () => refMeasures.map(m => ({ num: m.num, den: m.den, keyFifths: m.keyFifths, widthPx: m.widthPx, notes: [] }));
-      const staves = isGrand
-        ? [{ clef: "treble", measures: cloneM() }, { clef: "bass", measures: cloneM() }]
-        : [{ clef: "treble", measures: cloneM() }];
+      const staves = isGrand ? [{ clef: "treble", measures: cloneM() }, { clef: "bass", measures: cloneM() }] : [{ clef, measures: cloneM() }];
       scoreParts.push({ id: `P${scoreParts.length + 1}`, name, inst, isGrand, staves });
       selP = scoreParts.length - 1; selS = 0; selM = 0; selN = -1;
       closeModals(); renderScore();
     }
-    function removePart(pIdx) {
-      if (scoreParts.length <= 1) return;
-      pushUndo();
-      scoreParts.splice(pIdx, 1);
-      selP = Math.max(0, Math.min(selP, scoreParts.length - 1)); selS = 0; selM = 0; selN = -1;
-      renderScore();
-    }
 
-    // ================= 編輯與快捷控制 =================
     function selectNextDuration(num) {
       if (num === 9) {
         const note = getActiveMeasures()[selM]?.notes[selN];
@@ -459,6 +478,36 @@
       const base = NUM_DURATIONS[note.numKey]?.beats || 1;
       return Number(((note.dotted ? base * 1.5 : base) * (note.triplet ? 2/3 : 1)).toFixed(4));
     }
+
+    // 恢復：以英文字母 C D E F G A B 直接輸入音符！
+    function inputNoteByLetter(letter) {
+      const clef = scoreParts[selP].staves[selS].clef;
+      const targetKey = clef === "bass"
+        ? ((letter === "C" || letter === "D") ? letter + "3" : letter + "2")
+        : ((letter === "C" || letter === "D") ? letter + "5" : letter + "4");
+      const def = NUM_DURATIONS[currentNumKey] || NUM_DURATIONS[5];
+      const ms = getActiveMeasures();
+      let mIdx = selM, mObj = ms[mIdx];
+      if (getMeasureTotalBeats(mObj) + def.beats > getMeasureMaxBeats(mObj) + 0.001) {
+        mIdx += 1;
+        if (!ms[mIdx]) addMeasure();
+        mObj = ms[mIdx];
+        if (getMeasureTotalBeats(mObj) + def.beats > getMeasureMaxBeats(mObj) + 0.001) return;
+        selM = mIdx; selN = -1;
+      }
+      pushUndo();
+      autoFillRestsBefore(selP, selS, mIdx);
+      const pos = selN + 1;
+      mObj.notes.splice(pos, 0, {
+        numKey: currentNumKey, type: def.type, beats: def.beats, dotted: false,
+        pitches: [{ stepKey: targetKey, acc: "" }], isRest: false, hidden: false,
+        tie: false, triplet: false, breakBeam: false, articulation: "", dynamic: "", lyric: ""
+      });
+      selN = pos;
+      playChord([{ stepKey: targetKey, acc: "" }], scoreParts[selP].inst, 0.25);
+      renderScore();
+    }
+
     function moveCursorLeft() {
       const ms = getActiveMeasures(); if (!ms.length) return;
       if (selN > 0) selN -= 1;
@@ -474,8 +523,7 @@
         pushUndo();
         const clef = scoreParts[selP].staves[selS].clef;
         const lastNote = mObj.notes[mObj.notes.length - 1];
-        const defaultKey = clef === "bass" ? "C3" : "G4";
-        const key = (!lastNote || lastNote.isRest) ? defaultKey : getNotePitches(lastNote)[0].stepKey;
+        const key = (!lastNote || lastNote.isRest) ? (clef === "bass" ? "C3" : "G4") : getNotePitches(lastNote)[0].stepKey;
         mObj.notes.push({
           numKey: currentNumKey, type: def.type, beats: def.beats, dotted: false,
           pitches: [{ stepKey: key, acc: "" }], isRest: false, hidden: false,
@@ -499,49 +547,32 @@
       pushUndo(); const p = getNotePitches(n)[0]; p.acc = acc === "n" ? "" : acc; n.pitches = getNotePitches(n);
       renderScore(); if (!n.hidden) playChord(n.pitches, scoreParts[selP].inst, 0.25);
     }
-    function setBeamMode(isBreak) {
-      const n = getActiveMeasures()[selM]?.notes[selN]; if (!n || n.isRest) return;
-      pushUndo(); n.breakBeam = isBreak; renderScore();
-    }
-    function toggleArticulation(art) {
-      const n = getActiveMeasures()[selM]?.notes[selN]; if (!n || n.isRest) return;
-      pushUndo(); n.articulation = n.articulation === art ? "" : art; renderScore();
-    }
-    function setSelectedDynamic(val) {
-      const n = getActiveMeasures()[selM]?.notes[selN]; if (!n) return;
-      pushUndo(); n.dynamic = val; renderScore();
-    }
+    function setBeamMode(isBreak) { const n = getActiveMeasures()[selM]?.notes[selN]; if (!n || n.isRest) return; pushUndo(); n.breakBeam = isBreak; renderScore(); }
+    function toggleArticulation(art) { const n = getActiveMeasures()[selM]?.notes[selN]; if (!n || n.isRest) return; pushUndo(); n.articulation = n.articulation === art ? "" : art; renderScore(); }
+    function setSelectedDynamic(val) { const n = getActiveMeasures()[selM]?.notes[selN]; if (!n) return; pushUndo(); n.dynamic = val; renderScore(); }
     function toggleRest() {
-      const mObj = getActiveMeasures()[selM], n = mObj?.notes[selN];
-      pushUndo();
+      const mObj = getActiveMeasures()[selM], n = mObj?.notes[selN]; pushUndo();
       if (n) { n.isRest = !n.isRest; if (!n.isRest && !n.pitches?.length) n.pitches = [{ stepKey: "G4", acc: "" }]; }
       renderScore();
     }
     function toggleTie() { const n = getActiveMeasures()[selM]?.notes[selN]; if (n && !n.isRest) { pushUndo(); n.tie = !n.tie; renderScore(); } }
     function toggleHide() { const n = getActiveMeasures()[selM]?.notes[selN]; if (n) { pushUndo(); n.hidden = !n.hidden; renderScore(); } }
-    function editSelectedLyric() {
-      const n = getActiveMeasures()[selM]?.notes[selN]; if (!n || n.isRest) return;
-      const t = prompt("輸入歌詞：", n.lyric || ""); if (t !== null) { pushUndo(); n.lyric = t; renderScore(); }
-    }
-    function deleteSelectedNote() {
-      const mList = getActiveMeasures()[selM]?.notes; if (!mList?.length) return;
-      pushUndo(); mList.splice(selN, 1); if (selN >= mList.length) selN = Math.max(0, mList.length - 1); renderScore();
-    }
+    function editSelectedLyric() { const n = getActiveMeasures()[selM]?.notes[selN]; if (!n || n.isRest) return; const t = prompt("輸入歌詞：", n.lyric || ""); if (t !== null) { pushUndo(); n.lyric = t; renderScore(); } }
+    function deleteSelectedNote() { const mList = getActiveMeasures()[selM]?.notes; if (!mList?.length) return; pushUndo(); mList.splice(selN, 1); if (selN >= mList.length) selN = Math.max(0, mList.length - 1); renderScore(); }
     function addMeasure() {
-      pushUndo();
-      const ref = scoreParts[0].staves[0].measures, prev = ref[ref.length - 1] || { num: 4, den: 4, keyFifths: 0 };
+      pushUndo(); const ref = scoreParts[0].staves[0].measures, prev = ref[ref.length - 1] || { num: 4, den: 4, keyFifths: 0 };
       scoreParts.forEach(p => p.staves.forEach(s => s.measures.push(createEmptyMeasure(prev.num, prev.den, prev.keyFifths, 135))));
       renderScore();
     }
     function deleteLastMeasure() {
-      if (scoreParts[0].staves[0].measures.length <= 1) return;
-      pushUndo(); scoreParts.forEach(p => p.staves.forEach(s => s.measures.pop()));
+      if (scoreParts[0].staves[0].measures.length <= 1) return; pushUndo();
+      scoreParts.forEach(p => p.staves.forEach(s => s.measures.pop()));
       selM = Math.min(selM, scoreParts[0].staves[0].measures.length - 1); selN = -1; renderScore();
     }
     function clearScore() {
-      if (!confirm("確定要清空所有小節嗎？")) return;
-      pushUndo(); scoreParts.forEach(p => p.staves.forEach(s => s.measures.forEach(m => m.notes = [])));
-      selM = 0; selN = -1; renderScore();
+      if (!confirm("確定要清空所有小節嗎？")) return; pushUndo();
+      scoreParts.forEach(p => p.staves.forEach(s => s.measures.forEach(m => m.notes = [])));
+      systemBreaks.clear(); selM = 0; selN = -1; renderScore();
     }
     function openTimeSigModal(mIdx) { editingModalM = mIdx; document.getElementById("tsModalMeasureNum").textContent = mIdx + 1; document.getElementById("timeSigModal").classList.remove("hidden"); }
     function applyTimeSig(num, den) {
@@ -576,399 +607,295 @@
       return best;
     }
 
-    // ================= 渲染 Finale 風格多樂器對齊總譜 =================
+    // ================= 渲染支援「多行系統換行」的總譜 =================
     function renderScore() {
       const container = document.getElementById("systemsContainer");
       container.innerHTML = "";
-
       const mCount = scoreParts[0]?.staves[0]?.measures.length || 0;
-      const labelW = 140;
-      const staffH = 84;
-      const staffGap = 36;
-      const grandGap = 52;
 
-      // 計算每個聲部每行的 Y 偏移
-      const rows = [];
-      let curY = 20;
-      scoreParts.forEach((part, pIdx) => {
-        const partStartY = curY;
-        part.staves.forEach((staff, sIdx) => {
-          rows.push({ pIdx, sIdx, part, staff, yOffset: curY });
-          curY += (sIdx < part.staves.length - 1) ? (staffH + grandGap - 40) : (staffH + staffGap);
-        });
-        part._startY = partStartY;
-        part._endY = curY - (part.isGrand ? staffGap : staffGap) - (staffH - 60);
-      });
-      const totalH = curY + 20;
-      const totalW = labelW + scoreParts[0].staves[0].measures.reduce((s, m) => s + (m.widthPx || 135), 0) + 10;
-
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("viewBox", `0 0 ${totalW} ${totalH}`);
-      svg.setAttribute("width", totalW);
-      svg.setAttribute("height", totalH);
-      svg.setAttribute("class", "block mx-auto");
-
-      // 左側總系統貫穿直線（比照圖三 image_a44fc6.jpg）
-      if (rows.length > 0) {
-        const sysLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
-        sysLine.setAttribute("x1", labelW); sysLine.setAttribute("y1", rows[0].yOffset + 20);
-        sysLine.setAttribute("x2", labelW); sysLine.setAttribute("y2", rows[rows.length - 1].yOffset + 60);
-        sysLine.setAttribute("stroke", "#0f172a"); sysLine.setAttribute("stroke-width", "1.6");
-        svg.appendChild(sysLine);
+      // 依 systemBreaks 將小節切分為多行系統
+      const systems = [];
+      let curSys = [];
+      for (let m = 0; m < mCount; m++) {
+        curSys.push(m);
+        if (systemBreaks.has(m) || m === mCount - 1) {
+          systems.push(curSys);
+          curSys = [];
+        }
       }
 
-      // 繪製樂器名稱與鋼琴大括號 {
-      scoreParts.forEach((part, pIdx) => {
-        const pRows = rows.filter(r => r.pIdx === pIdx);
-        const topY = pRows[0].yOffset + 20;
-        const botY = pRows[pRows.length - 1].yOffset + 60;
-        const midY = (topY + botY) / 2;
+      systems.forEach((mIndices, sysIdx) => {
+        const labelW = 140, staffH = 84, staffGap = 36, grandGap = 52;
+        const rows = []; let curY = 16;
+        scoreParts.forEach((part, pIdx) => {
+          part.staves.forEach((staff, sIdx) => {
+            rows.push({ pIdx, sIdx, part, staff, yOffset: curY });
+            curY += (sIdx < part.staves.length - 1) ? (staffH + grandGap - 40) : (staffH + staffGap);
+          });
+        });
+        const totalH = curY + 12;
+        const totalW = labelW + mIndices.reduce((s, mIdx) => s + (scoreParts[0].staves[0].measures[mIdx].widthPx || 135), 0) + 10;
 
-        const nameEl = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        nameEl.setAttribute("x", part.isGrand ? labelW - 28 : labelW - 14);
-        nameEl.setAttribute("y", midY + 4);
-        nameEl.setAttribute("text-anchor", "end");
-        nameEl.setAttribute("font-size", "14");
-        nameEl.setAttribute("font-family", "Georgia, serif");
-        nameEl.setAttribute("fill", part.isGrand ? "#2563eb" : "#0f172a");
-        nameEl.textContent = part.name;
-        svg.appendChild(nameEl);
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", `0 0 ${totalW} ${totalH}`);
+        svg.setAttribute("width", totalW); svg.setAttribute("height", totalH);
+        svg.setAttribute("class", "block mx-auto");
 
-        if (part.isGrand) {
-          const brace = document.createElementNS("http://www.w3.org/2000/svg", "path");
-          const bx = labelW - 6;
-          brace.setAttribute("d", `M ${bx} ${topY} C ${bx - 16} ${topY + 12}, ${bx - 2} ${midY - 12}, ${bx - 18} ${midY} C ${bx - 2} ${midY + 12}, ${bx - 16} ${botY - 12}, ${bx} ${botY}`);
-          brace.setAttribute("fill", "none"); brace.setAttribute("stroke", "#2563eb"); brace.setAttribute("stroke-width", "2.6");
-          svg.appendChild(brace);
+        if (rows.length) {
+          const sysLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          sysLine.setAttribute("x1", labelW); sysLine.setAttribute("y1", rows[0].yOffset + 20);
+          sysLine.setAttribute("x2", labelW); sysLine.setAttribute("y2", rows[rows.length - 1].yOffset + 60);
+          sysLine.setAttribute("stroke", "#0f172a"); sysLine.setAttribute("stroke-width", "1.6");
+          svg.appendChild(sysLine);
         }
-      });
 
-      // 繪製每一行與每一小節（水平嚴格對齊）
-      let xCursor = labelW;
-      for (let mIdx = 0; mIdx < mCount; mIdx++) {
-        const w = scoreParts[0].staves[0].measures[mIdx].widthPx || 135;
-        const isLast = (mIdx === mCount - 1);
-
-        // 貫穿鋼琴兩行的小節線
         scoreParts.forEach((part, pIdx) => {
           const pRows = rows.filter(r => r.pIdx === pIdx);
-          const topY = pRows[0].yOffset + 20, botY = pRows[pRows.length - 1].yOffset + 60;
-          const bar = document.createElementNS("http://www.w3.org/2000/svg", "line");
-          bar.setAttribute("x1", xCursor + w); bar.setAttribute("y1", topY);
-          bar.setAttribute("x2", xCursor + w); bar.setAttribute("y2", botY);
-          bar.setAttribute("stroke", part.isGrand ? "#2563eb" : "#0f172a");
-          bar.setAttribute("stroke-width", isLast ? "2.5" : "1.1");
-          svg.appendChild(bar);
+          const topY = pRows[0].yOffset + 20, botY = pRows[pRows.length - 1].yOffset + 60, midY = (topY + botY) / 2;
+          const nameEl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          nameEl.setAttribute("x", part.isGrand ? labelW - 28 : labelW - 14);
+          nameEl.setAttribute("y", midY + 4); nameEl.setAttribute("text-anchor", "end");
+          nameEl.setAttribute("font-size", "13"); nameEl.setAttribute("font-family", "Georgia, serif");
+          nameEl.setAttribute("fill", part.isGrand ? "#2563eb" : "#0f172a");
+          nameEl.textContent = part.name;
+          svg.appendChild(nameEl);
+
+          if (part.isGrand) {
+            const brace = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            const bx = labelW - 6;
+            brace.setAttribute("d", `M ${bx} ${topY} C ${bx - 16} ${topY + 12}, ${bx - 2} ${midY - 12}, ${bx - 18} ${midY} C ${bx - 2} ${midY + 12}, ${bx - 16} ${botY - 12}, ${bx} ${botY}`);
+            brace.setAttribute("fill", "none"); brace.setAttribute("stroke", "#2563eb"); brace.setAttribute("stroke-width", "2.6");
+            svg.appendChild(brace);
+          }
         });
 
-        rows.forEach(({ pIdx, sIdx, part, staff, yOffset }) => {
-          const mObj = staff.measures[mIdx];
-          const maxBeats = getMeasureMaxBeats(mObj);
-          const gM = document.createElementNS("http://www.w3.org/2000/svg", "g");
-          gM.setAttribute("transform", `translate(${xCursor}, ${yOffset})`);
+        let xCursor = labelW;
+        mIndices.forEach((mIdx, localIdx) => {
+          const w = scoreParts[0].staves[0].measures[mIdx].widthPx || 135;
+          const isVeryLast = (mIdx === mCount - 1);
+          const isRowStart = (localIdx === 0);
 
-          // 五條譜線
-          [20, 30, 40, 50, 60].forEach(ly => {
-            const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-            line.setAttribute("x1", "0"); line.setAttribute("y1", ly);
-            line.setAttribute("x2", w); line.setAttribute("y2", ly);
-            line.setAttribute("stroke", "#0f172a"); line.setAttribute("stroke-width", "1.0");
-            gM.appendChild(line);
+          scoreParts.forEach((part, pIdx) => {
+            const pRows = rows.filter(r => r.pIdx === pIdx);
+            const bar = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            bar.setAttribute("x1", xCursor + w); bar.setAttribute("y1", pRows[0].yOffset + 20);
+            bar.setAttribute("x2", xCursor + w); bar.setAttribute("y2", pRows[pRows.length - 1].yOffset + 60);
+            bar.setAttribute("stroke", part.isGrand ? "#2563eb" : "#0f172a");
+            bar.setAttribute("stroke-width", isVeryLast ? "2.6" : "1.1");
+            svg.appendChild(bar);
           });
 
-          let startX = 10;
-          if (mIdx === 0) {
-            const clef = document.createElementNS("http://www.w3.org/2000/svg", "text");
-            clef.setAttribute("x", "5");
-            clef.setAttribute("y", staff.clef === "bass" ? "49" : "57");
-            clef.setAttribute("font-size", staff.clef === "bass" ? "38" : "54");
-            clef.setAttribute("fill", "#0f172a");
-            clef.textContent = staff.clef === "bass" ? "𝄢" : "𝄞";
-            gM.appendChild(clef);
-            startX = 36;
-          }
+          rows.forEach(({ pIdx, sIdx, part, staff, yOffset }) => {
+            const mObj = staff.measures[mIdx], maxBeats = getMeasureMaxBeats(mObj);
+            const gM = document.createElementNS("http://www.w3.org/2000/svg", "g");
+            gM.setAttribute("transform", `translate(${xCursor}, ${yOffset})`);
 
-          const prevK = mIdx > 0 ? staff.measures[mIdx - 1].keyFifths : null;
-          if ((mIdx === 0 || prevK !== mObj.keyFifths) && mObj.keyFifths !== 0) {
-            const cnt = Math.abs(mObj.keyFifths), isS = mObj.keyFifths > 0, ys = isS ? SHARP_YS : FLAT_YS;
-            for (let k = 0; k < cnt; k++) {
-              const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
-              t.setAttribute("x", startX + k * 7); t.setAttribute("y", ys[k] + (staff.clef === "bass" ? 10 : 4));
-              t.setAttribute("font-size", "13"); t.textContent = isS ? "♯" : "♭";
-              gM.appendChild(t);
+            [20, 30, 40, 50, 60].forEach(ly => {
+              const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+              l.setAttribute("x1", "0"); l.setAttribute("y1", ly); l.setAttribute("x2", w); l.setAttribute("y2", ly);
+              l.setAttribute("stroke", "#0f172a"); l.setAttribute("stroke-width", "1.0"); gM.appendChild(l);
+            });
+
+            let startX = 10;
+            if (isRowStart) {
+              const clef = document.createElementNS("http://www.w3.org/2000/svg", "text");
+              clef.setAttribute("x", "5"); clef.setAttribute("y", staff.clef === "bass" ? "49" : "57");
+              clef.setAttribute("font-size", staff.clef === "bass" ? "38" : "54");
+              clef.textContent = staff.clef === "bass" ? "𝄢" : "𝄞"; gM.appendChild(clef);
+              startX = 36;
             }
-            startX += cnt * 7 + 4;
-          }
-
-          const prevM = mIdx > 0 ? staff.measures[mIdx - 1] : null;
-          if (mIdx === 0 || prevM.num !== mObj.num || prevM.den !== mObj.den) {
-            const ts = document.createElementNS("http://www.w3.org/2000/svg", "g");
-            ts.setAttribute("class", "cursor-pointer");
-            ts.innerHTML = `<rect x="${startX-2}" y="20" width="18" height="40" fill="transparent"/>
-              <text x="${startX+7}" y="38" text-anchor="middle" font-size="18" font-weight="900" font-family="Georgia, serif">${mObj.num}</text>
-              <text x="${startX+7}" y="58" text-anchor="middle" font-size="18" font-weight="900" font-family="Georgia, serif">${mObj.den}</text>`;
-            ts.addEventListener("pointerdown", (e) => { e.stopPropagation(); openTimeSigModal(mIdx); });
-            gM.appendChild(ts);
-            startX += 24;
-          }
-
-          // 需求 7：空白小節置中繪製全休止符（如圖二~圖五 Finale 預設外觀）
-          const usableW = Math.max(24, (w - 10) - startX);
-          if (mObj.notes.length === 0) {
-            const wr = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-            wr.setAttribute("x", startX + usableW / 2 - 6);
-            wr.setAttribute("y", "30"); wr.setAttribute("width", "12"); wr.setAttribute("height", "5");
-            wr.setAttribute("fill", "#0f172a");
-            gM.appendChild(wr);
-          }
-
-          // 依「起始拍數 ÷ 小節總拍數」精確計算每個音符的位置（第一拍在第一拍位置！）
-          let beatCursor = 0;
-          const beamUnit = (mObj.den === 8 && mObj.num % 3 === 0) ? 1.5 : 1.0;
-          const noteMeta = mObj.notes.map((n, nIdx) => {
-            const startBeat = beatCursor;
-            const cx = startX + (startBeat / maxBeats) * usableW + 8;
-            const pitches = getNotePitches(n);
-            const steps = getSteps(staff.clef);
-            const ys = pitches.map(p => (steps.find(s => s.key === p.stepKey) || steps[4]).y);
-            const minY = ys.length ? Math.min(...ys) : 40;
-            const maxY = ys.length ? Math.max(...ys) : 40;
-            const avgY = ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : 40;
-            const down = avgY <= 40;
-            const beatGroupIdx = Math.floor((startBeat + 0.0001) / beamUnit);
-            beatCursor += n.beats;
-            return {
-              cx, minY, maxY, avgY, down, pitches, beatGroupIdx,
-              sx: down ? cx - 4.8 : cx + 4.8,
-              sy2: down ? maxY + 24 : minY - 24,
-              isBeamable: !n.isRest && ["eighth", "16th", "32nd", "64th"].includes(n.type)
-            };
-          });
-
-          // 連音槓 (Beam)
-          const beamedIdx = new Set(), beamGroups = [];
-          let curGrp = [], curGrpBeat = -1;
-          for (let i = 0; i < mObj.notes.length; i++) {
-            const n = mObj.notes[i], m = noteMeta[i];
-            if (m.isBeamable && !n.breakBeam && (curGrp.length === 0 || m.beatGroupIdx === curGrpBeat)) {
-              curGrp.push(i); curGrpBeat = m.beatGroupIdx;
-            } else {
-              if (curGrp.length >= 2) { beamGroups.push([...curGrp]); curGrp.forEach(idx => beamedIdx.add(idx)); }
-              curGrp = m.isBeamable ? [i] : []; curGrpBeat = m.isBeamable ? m.beatGroupIdx : -1;
+            const prevK = mIdx > 0 ? staff.measures[mIdx - 1].keyFifths : null;
+            if ((isRowStart || prevK !== mObj.keyFifths) && mObj.keyFifths !== 0) {
+              const cnt = Math.abs(mObj.keyFifths), isS = mObj.keyFifths > 0, ys = isS ? SHARP_YS : FLAT_YS;
+              for (let k = 0; k < cnt; k++) {
+                const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                t.setAttribute("x", startX + k * 7); t.setAttribute("y", ys[k] + (staff.clef === "bass" ? 10 : 4));
+                t.setAttribute("font-size", "13"); t.textContent = isS ? "♯" : "♭"; gM.appendChild(t);
+              }
+              startX += cnt * 7 + 4;
             }
-          }
-          if (curGrp.length >= 2) { beamGroups.push([...curGrp]); curGrp.forEach(idx => beamedIdx.add(idx)); }
-
-          beamGroups.forEach(grp => {
-            let maxD = -1, grpDown = false;
-            grp.forEach(i => { const d = Math.abs(noteMeta[i].avgY - 40); if (d >= maxD) { maxD = d; grpDown = noteMeta[i].avgY <= 40; } });
-            grp.forEach(i => { noteMeta[i].down = grpDown; noteMeta[i].sx = grpDown ? noteMeta[i].cx - 4.8 : noteMeta[i].cx + 4.8; });
-            const beamY = grpDown ? Math.max(...grp.map(i => noteMeta[i].maxY + 24)) : Math.min(...grp.map(i => noteMeta[i].minY - 24));
-            grp.forEach(i => noteMeta[i].sy2 = beamY);
-            const b1 = document.createElementNS("http://www.w3.org/2000/svg", "line");
-            b1.setAttribute("x1", noteMeta[grp[0]].sx); b1.setAttribute("y1", beamY);
-            b1.setAttribute("x2", noteMeta[grp[grp.length - 1]].sx); b1.setAttribute("y2", beamY);
-            b1.setAttribute("stroke", "#0f172a"); b1.setAttribute("stroke-width", "3.2");
-            gM.appendChild(b1);
-          });
-
-          // 繪製音符與休止符
-          mObj.notes.forEach((n, nIdx) => {
-            const { cx, minY, maxY, down, sx, sy2, pitches } = noteMeta[nIdx];
-            const isSel = (pIdx === selP && sIdx === selS && mIdx === selM && nIdx === selN);
-            const gn = document.createElementNS("http://www.w3.org/2000/svg", "g");
-            if (n.hidden) gn.setAttribute("class", "note-hidden-edit note-hidden-print");
-
-            if (n.isRest) {
-              const r = document.createElementNS("http://www.w3.org/2000/svg", "text");
-              r.setAttribute("x", cx); r.setAttribute("y", "45"); r.setAttribute("text-anchor", "middle");
-              r.setAttribute("font-size", "22"); r.setAttribute("fill", isSel ? "#d946ef" : "#0f172a");
-              r.textContent = { whole: "𝄻", half: "𝄼", quarter: "𝄽", eighth: "𝄾", "16th": "𝄿", "32nd": "𝅀" }[n.type] || "𝄽";
-              r.addEventListener("pointerdown", (e) => { e.stopPropagation(); selP = pIdx; selS = sIdx; selM = mIdx; selN = nIdx; renderScore(); });
-              gn.appendChild(r); gM.appendChild(gn); return;
+            const prevM = mIdx > 0 ? staff.measures[mIdx - 1] : null;
+            if (mIdx === 0 || (prevM && (prevM.num !== mObj.num || prevM.den !== mObj.den))) {
+              const ts = document.createElementNS("http://www.w3.org/2000/svg", "g");
+              ts.setAttribute("class", "cursor-pointer");
+              ts.innerHTML = `<rect x="${startX-2}" y="20" width="18" height="40" fill="transparent"/>
+                <text x="${startX+7}" y="38" text-anchor="middle" font-size="18" font-weight="900" font-family="Georgia, serif">${mObj.num}</text>
+                <text x="${startX+7}" y="58" text-anchor="middle" font-size="18" font-weight="900" font-family="Georgia, serif">${mObj.den}</text>`;
+              ts.addEventListener("pointerdown", (e) => { e.stopPropagation(); openTimeSigModal(mIdx); });
+              gM.appendChild(ts); startX += 24;
             }
 
-            if (!["whole", "breve"].includes(n.type)) {
-              const stem = document.createElementNS("http://www.w3.org/2000/svg", "line");
-              stem.setAttribute("x1", sx); stem.setAttribute("y1", down ? minY : maxY);
-              stem.setAttribute("x2", sx); stem.setAttribute("y2", sy2);
-              stem.setAttribute("stroke", isSel ? "#d946ef" : "#0f172a"); stem.setAttribute("stroke-width", "1.3");
-              gn.appendChild(stem);
-              if (!beamedIdx.has(nIdx)) {
-                const fc = { eighth: 1, "16th": 2, "32nd": 3, "64th": 4 }[n.type] || 0;
-                for (let f = 0; f < fc; f++) {
-                  const off = down ? -(f * 4) : (f * 4);
-                  const fl = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                  fl.setAttribute("d", down ? `M ${sx} ${sy2+off} C ${sx+6} ${sy2+off-5}, ${sx+7} ${sy2+off-10}, ${sx+2} ${sy2+off-13}` : `M ${sx} ${sy2+off} C ${sx+6} ${sy2+off+5}, ${sx+7} ${sy2+off+10}, ${sx+2} ${sy2+off+13}`);
-                  fl.setAttribute("fill", "none"); fl.setAttribute("stroke", isSel ? "#d946ef" : "#0f172a"); fl.setAttribute("stroke-width", "1.3");
-                  gn.appendChild(fl);
+            const usableW = Math.max(24, (w - 10) - startX);
+            if (mObj.notes.length === 0) {
+              const wr = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+              wr.setAttribute("x", startX + usableW / 2 - 6); wr.setAttribute("y", "30"); wr.setAttribute("width", "12"); wr.setAttribute("height", "5"); wr.setAttribute("fill", "#0f172a");
+              gM.appendChild(wr);
+            }
+
+            let beatCursor = 0; const beamUnit = (mObj.den === 8 && mObj.num % 3 === 0) ? 1.5 : 1.0;
+            const noteMeta = mObj.notes.map((n) => {
+              const startBeat = beatCursor, cx = startX + (startBeat / maxBeats) * usableW + 8;
+              const pitches = getNotePitches(n), steps = getSteps(staff.clef);
+              const ys = pitches.map(p => (steps.find(s => s.key === p.stepKey) || steps[4]).y);
+              const minY = ys.length ? Math.min(...ys) : 40, maxY = ys.length ? Math.max(...ys) : 40;
+              const avgY = ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : 40;
+              const down = avgY <= 40, beatGroupIdx = Math.floor((startBeat + 0.0001) / beamUnit);
+              beatCursor += n.beats;
+              return { cx, minY, maxY, avgY, down, pitches, beatGroupIdx, sx: down ? cx - 4.8 : cx + 4.8, sy2: down ? maxY + 24 : minY - 24, isBeamable: !n.isRest && ["eighth", "16th", "32nd", "64th"].includes(n.type) };
+            });
+
+            const beamedIdx = new Set(), beamGroups = []; let curGrp = [], curGrpBeat = -1;
+            for (let i = 0; i < mObj.notes.length; i++) {
+              const n = mObj.notes[i], m = noteMeta[i];
+              if (m.isBeamable && !n.breakBeam && (curGrp.length === 0 || m.beatGroupIdx === curGrpBeat)) { curGrp.push(i); curGrpBeat = m.beatGroupIdx; }
+              else { if (curGrp.length >= 2) { beamGroups.push([...curGrp]); curGrp.forEach(idx => beamedIdx.add(idx)); } curGrp = m.isBeamable ? [i] : []; curGrpBeat = m.isBeamable ? m.beatGroupIdx : -1; }
+            }
+            if (curGrp.length >= 2) { beamGroups.push([...curGrp]); curGrp.forEach(idx => beamedIdx.add(idx)); }
+            beamGroups.forEach(grp => {
+              let maxD = -1, grpDown = false;
+              grp.forEach(i => { const d = Math.abs(noteMeta[i].avgY - 40); if (d >= maxD) { maxD = d; grpDown = noteMeta[i].avgY <= 40; } });
+              grp.forEach(i => { noteMeta[i].down = grpDown; noteMeta[i].sx = grpDown ? noteMeta[i].cx - 4.8 : noteMeta[i].cx + 4.8; });
+              const beamY = grpDown ? Math.max(...grp.map(i => noteMeta[i].maxY + 24)) : Math.min(...grp.map(i => noteMeta[i].minY - 24));
+              grp.forEach(i => noteMeta[i].sy2 = beamY);
+              const b1 = document.createElementNS("http://www.w3.org/2000/svg", "line");
+              b1.setAttribute("x1", noteMeta[grp[0]].sx); b1.setAttribute("y1", beamY); b1.setAttribute("x2", noteMeta[grp[grp.length - 1]].sx); b1.setAttribute("y2", beamY);
+              b1.setAttribute("stroke", "#0f172a"); b1.setAttribute("stroke-width", "3.2"); gM.appendChild(b1);
+            });
+
+            mObj.notes.forEach((n, nIdx) => {
+              const { cx, minY, maxY, down, sx, sy2, pitches } = noteMeta[nIdx];
+              const isSel = (pIdx === selP && sIdx === selS && mIdx === selM && nIdx === selN);
+              const gn = document.createElementNS("http://www.w3.org/2000/svg", "g");
+              if (n.hidden) gn.setAttribute("class", "note-hidden-edit note-hidden-print");
+
+              if (n.isRest) {
+                const r = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                r.setAttribute("x", cx); r.setAttribute("y", "45"); r.setAttribute("text-anchor", "middle"); r.setAttribute("font-size", "22"); r.setAttribute("fill", isSel ? "#d946ef" : "#0f172a");
+                r.textContent = { whole: "𝄻", half: "𝄼", quarter: "𝄽", eighth: "𝄾", "16th": "𝄿", "32nd": "𝅀" }[n.type] || "𝄽";
+                r.addEventListener("pointerdown", (e) => { e.stopPropagation(); selP = pIdx; selS = sIdx; selM = mIdx; selN = nIdx; renderScore(); });
+                gn.appendChild(r); gM.appendChild(gn); return;
+              }
+
+              if (!["whole", "breve"].includes(n.type)) {
+                const stem = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                stem.setAttribute("x1", sx); stem.setAttribute("y1", down ? minY : maxY); stem.setAttribute("x2", sx); stem.setAttribute("y2", sy2);
+                stem.setAttribute("stroke", isSel ? "#d946ef" : "#0f172a"); stem.setAttribute("stroke-width", "1.3"); gn.appendChild(stem);
+                if (!beamedIdx.has(nIdx)) {
+                  const fc = { eighth: 1, "16th": 2, "32nd": 3, "64th": 4 }[n.type] || 0;
+                  for (let f = 0; f < fc; f++) {
+                    const off = down ? -(f * 4) : (f * 4);
+                    const fl = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                    fl.setAttribute("d", down ? `M ${sx} ${sy2+off} C ${sx+6} ${sy2+off-5}, ${sx+7} ${sy2+off-10}, ${sx+2} ${sy2+off-13}` : `M ${sx} ${sy2+off} C ${sx+6} ${sy2+off+5}, ${sx+7} ${sy2+off+10}, ${sx+2} ${sy2+off+13}`);
+                    fl.setAttribute("fill", "none"); fl.setAttribute("stroke", isSel ? "#d946ef" : "#0f172a"); fl.setAttribute("stroke-width", "1.3"); gn.appendChild(fl);
+                  }
                 }
               }
-            }
 
-            const steps = getSteps(staff.clef);
-            pitches.forEach((p, k) => {
-              const st = steps.find(s => s.key === p.stepKey) || steps[4];
-              st.ledger.forEach(ly => {
-                const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
-                l.setAttribute("x1", cx - 8); l.setAttribute("y1", ly); l.setAttribute("x2", cx + 8); l.setAttribute("y2", ly);
-                l.setAttribute("stroke", "#0f172a"); l.setAttribute("stroke-width", "1.2"); gn.appendChild(l);
+              const steps = getSteps(staff.clef);
+              pitches.forEach((p, k) => {
+                const st = steps.find(s => s.key === p.stepKey) || steps[4];
+                st.ledger.forEach(ly => { const l = document.createElementNS("http://www.w3.org/2000/svg", "line"); l.setAttribute("x1", cx - 8); l.setAttribute("y1", ly); l.setAttribute("x2", cx + 8); l.setAttribute("y2", ly); l.setAttribute("stroke", "#0f172a"); l.setAttribute("stroke-width", "1.2"); gn.appendChild(l); });
+                if (p.acc) { const a = document.createElementNS("http://www.w3.org/2000/svg", "text"); a.setAttribute("x", cx - 11); a.setAttribute("y", st.y + 4); a.setAttribute("font-size", "13"); a.textContent = p.acc === "#" ? "♯" : "♭"; gn.appendChild(a); }
+                const h = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+                h.setAttribute("id", `head-${pIdx}-${sIdx}-${mIdx}-${nIdx}-${k}`);
+                h.setAttribute("cx", cx); h.setAttribute("cy", st.y); h.setAttribute("rx", "5.2"); h.setAttribute("ry", "3.8");
+                h.setAttribute("fill", ["half", "whole", "breve"].includes(n.type) ? "#fdfcf7" : "#0f172a");
+                h.setAttribute("stroke", "#0f172a"); h.setAttribute("stroke-width", "1.4"); h.setAttribute("transform", `rotate(-18 ${cx} ${st.y})`);
+                h.setAttribute("class", isSel ? "note-selected" : "");
+                h.addEventListener("pointerdown", (e) => { e.stopPropagation(); selP = pIdx; selS = sIdx; selM = mIdx; selN = nIdx; playChord(pitches, part.inst, 0.25); renderScore(); });
+                gn.appendChild(h);
               });
-              if (p.acc) {
-                const a = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                a.setAttribute("x", cx - 11); a.setAttribute("y", st.y + 4); a.setAttribute("font-size", "13");
-                a.textContent = p.acc === "#" ? "♯" : "♭"; gn.appendChild(a);
-              }
-              const h = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
-              h.setAttribute("id", `head-${pIdx}-${sIdx}-${mIdx}-${nIdx}-${k}`);
-              h.setAttribute("cx", cx); h.setAttribute("cy", st.y); h.setAttribute("rx", "5.2"); h.setAttribute("ry", "3.8");
-              h.setAttribute("fill", ["half", "whole", "breve"].includes(n.type) ? "#fdfcf7" : "#0f172a");
-              h.setAttribute("stroke", "#0f172a"); h.setAttribute("stroke-width", "1.4");
-              h.setAttribute("transform", `rotate(-18 ${cx} ${st.y})`);
-              h.setAttribute("class", isSel ? "note-selected" : "");
-              h.addEventListener("pointerdown", (e) => {
-                e.stopPropagation(); selP = pIdx; selS = sIdx; selM = mIdx; selN = nIdx;
-                playChord(pitches, part.inst, 0.25); renderScore();
-              });
-              gn.appendChild(h);
+
+              if (n.dynamic) { const d = document.createElementNS("http://www.w3.org/2000/svg", "text"); d.setAttribute("x", cx); d.setAttribute("y", "82"); d.setAttribute("text-anchor", "middle"); d.setAttribute("font-size", "13"); d.setAttribute("font-weight", "900"); d.setAttribute("font-style", "italic"); d.textContent = n.dynamic; gn.appendChild(d); }
+              if (n.articulation) { const a = document.createElementNS("http://www.w3.org/2000/svg", "text"); a.setAttribute("x", cx); a.setAttribute("y", down ? maxY + 14 : minY - 10); a.setAttribute("text-anchor", "middle"); a.setAttribute("font-size", "12"); a.setAttribute("font-weight", "bold"); a.textContent = { staccato: "•", accent: ">", tenuto: "−", fermata: "𝄐" }[n.articulation] || ""; gn.appendChild(a); }
+              if (n.lyric) { const ly = document.createElementNS("http://www.w3.org/2000/svg", "text"); ly.setAttribute("x", cx); ly.setAttribute("y", "94"); ly.setAttribute("text-anchor", "middle"); ly.setAttribute("font-size", "11"); ly.textContent = n.lyric; gn.appendChild(ly); }
+              gM.appendChild(gn);
             });
 
-            if (n.dynamic) {
-              const d = document.createElementNS("http://www.w3.org/2000/svg", "text");
-              d.setAttribute("x", cx); d.setAttribute("y", "82"); d.setAttribute("text-anchor", "middle");
-              d.setAttribute("font-size", "13"); d.setAttribute("font-weight", "900"); d.setAttribute("font-style", "italic");
-              d.textContent = n.dynamic; gn.appendChild(d);
-            }
-            if (n.articulation) {
-              const a = document.createElementNS("http://www.w3.org/2000/svg", "text");
-              a.setAttribute("x", cx); a.setAttribute("y", down ? maxY + 14 : minY - 10); a.setAttribute("text-anchor", "middle");
-              a.setAttribute("font-size", "12"); a.setAttribute("font-weight", "bold");
-              a.textContent = { staccato: "•", accent: ">", tenuto: "−", fermata: "𝄐" }[n.articulation] || "";
-              gn.appendChild(a);
-            }
-            if (n.lyric) {
-              const ly = document.createElementNS("http://www.w3.org/2000/svg", "text");
-              ly.setAttribute("x", cx); ly.setAttribute("y", "94"); ly.setAttribute("text-anchor", "middle");
-              ly.setAttribute("font-size", "11"); ly.textContent = n.lyric; gn.appendChild(ly);
-            }
-            gM.appendChild(gn);
-          });
-
-          // 透明點擊感應區（點擊加音／點同欄疊加雙音／自動補齊前面小節休止符）
-          const hit = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-          hit.setAttribute("x", "0"); hit.setAttribute("y", "0"); hit.setAttribute("width", w); hit.setAttribute("height", staffH);
-          hit.setAttribute("fill", "transparent"); hit.setAttribute("class", "staff-svg-interactive");
-          hit.addEventListener("pointerdown", (e) => {
-            const rect = hit.getBoundingClientRect();
-            const clickX = ((e.clientX - rect.left) / rect.width) * w;
-            const clickY = ((e.clientY - rect.top) / rect.height) * staffH;
-            const nearest = findNearestStep(clickY, staff.clef);
-
-            // 同垂直欄位疊雙音 / 和弦
-            for (let i = 0; i < mObj.notes.length; i++) {
-              if (!mObj.notes[i].isRest && Math.abs(clickX - noteMeta[i].cx) <= 10) {
-                pushUndo();
-                const ps = getNotePitches(mObj.notes[i]);
-                if (!ps.some(p => p.stepKey === nearest.key)) ps.push({ stepKey: nearest.key, acc: "" });
-                mObj.notes[i].pitches = ps;
-                selP = pIdx; selS = sIdx; selM = mIdx; selN = i;
-                playChord(ps, part.inst, 0.25); renderScore(); return;
+            const hit = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+            hit.setAttribute("x", "0"); hit.setAttribute("y", "0"); hit.setAttribute("width", w); hit.setAttribute("height", staffH); hit.setAttribute("fill", "transparent"); hit.setAttribute("class", "staff-svg-interactive");
+            hit.addEventListener("pointerdown", (e) => {
+              const rect = hit.getBoundingClientRect();
+              const clickX = ((e.clientX - rect.left) / rect.width) * w, clickY = ((e.clientY - rect.top) / rect.height) * staffH;
+              const nearest = findNearestStep(clickY, staff.clef);
+              for (let i = 0; i < mObj.notes.length; i++) {
+                if (!mObj.notes[i].isRest && Math.abs(clickX - noteMeta[i].cx) <= 10) {
+                  pushUndo(); const ps = getNotePitches(mObj.notes[i]);
+                  if (!ps.some(p => p.stepKey === nearest.key)) ps.push({ stepKey: nearest.key, acc: "" });
+                  mObj.notes[i].pitches = ps; selP = pIdx; selS = sIdx; selM = mIdx; selN = i;
+                  playChord(ps, part.inst, 0.25); renderScore(); return;
+                }
               }
-            }
-
-            const def = NUM_DURATIONS[currentNumKey] || NUM_DURATIONS[5];
-            if (getMeasureTotalBeats(mObj) + def.beats > maxBeats + 0.001) return;
-
-            pushUndo();
-            autoFillRestsBefore(pIdx, sIdx, mIdx);
-            mObj.notes.push({
-              numKey: currentNumKey, type: def.type, beats: def.beats, dotted: false,
-              pitches: [{ stepKey: nearest.key, acc: "" }], isRest: false, hidden: false,
-              tie: false, triplet: false, breakBeam: false, articulation: "", dynamic: "", lyric: ""
+              const def = NUM_DURATIONS[currentNumKey] || NUM_DURATIONS[5];
+              if (getMeasureTotalBeats(mObj) + def.beats > maxBeats + 0.001) return;
+              pushUndo(); autoFillRestsBefore(pIdx, sIdx, mIdx);
+              mObj.notes.push({ numKey: currentNumKey, type: def.type, beats: def.beats, dotted: false, pitches: [{ stepKey: nearest.key, acc: "" }], isRest: false, hidden: false, tie: false, triplet: false, breakBeam: false, articulation: "", dynamic: "", lyric: "" });
+              selP = pIdx; selS = sIdx; selM = mIdx; selN = mObj.notes.length - 1;
+              playChord([{ stepKey: nearest.key, acc: "" }], part.inst, 0.25); renderScore();
             });
-            selP = pIdx; selS = sIdx; selM = mIdx; selN = mObj.notes.length - 1;
-            playChord([{ stepKey: nearest.key, acc: "" }], part.inst, 0.25);
-            renderScore();
+            gM.appendChild(hit); svg.appendChild(gM);
           });
-          gM.appendChild(hit);
-          svg.appendChild(gM);
+          xCursor += w;
         });
-
-        xCursor += w;
-      }
-
-      container.appendChild(svg);
+        container.appendChild(svg);
+      });
       updateCursorBanner();
     }
 
     function updateCursorBanner() {
       const el = document.getElementById("cursorStatus");
-      const pName = scoreParts[selP]?.name || "";
-      const nextLbl = NUM_DURATIONS[currentNumKey]?.label || "四分音符";
-      el.textContent = `[${pName}] m.${selM + 1}｜下音：${nextLbl}`;
+      el.textContent = `[${scoreParts[selP]?.name || ""}] m.${selM + 1}｜下音：${NUM_DURATIONS[currentNumKey]?.label || "四分音符"}`;
     }
 
-    // ================= 鍵盤監聽 =================
+    // 恢復：鍵盤 C D E F G A B 英文輸入音符
     window.addEventListener("keydown", (e) => {
       if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); return; }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); return; }
+      const upper = e.key.toUpperCase();
+      if ((e.ctrlKey || e.metaKey) && upper === "Z") { e.preventDefault(); undo(); return; }
+      if ((e.ctrlKey || e.metaKey) && upper === "Y") { e.preventDefault(); redo(); return; }
       if (e.key === "ArrowLeft") { e.preventDefault(); moveCursorLeft(); }
       else if (e.key === "ArrowRight") { e.preventDefault(); moveOrCreateNextNote(); }
       else if (["1","2","3","4","5","6","7","8","9"].includes(e.key)) { e.preventDefault(); selectNextDuration(parseInt(e.key, 10)); }
+      else if (["C","D","E","F","G","A","B"].includes(upper)) { e.preventDefault(); inputNoteByLetter(upper); }
       else if (e.key === "[") { e.preventDefault(); setBeamMode(false); }
       else if (e.key === "]") { e.preventDefault(); setBeamMode(true); }
       else if (e.key === ".") { e.preventDefault(); toggleDot(); }
-      else if (e.key.toUpperCase() === "R") { e.preventDefault(); toggleRest(); }
-      else if (e.key.toUpperCase() === "T") { e.preventDefault(); toggleTie(); }
-      else if (e.key.toUpperCase() === "H") { e.preventDefault(); toggleHide(); }
+      else if (upper === "R") { e.preventDefault(); toggleRest(); }
+      else if (upper === "T") { e.preventDefault(); toggleTie(); }
+      else if (upper === "H") { e.preventDefault(); toggleHide(); }
       else if (e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); deleteSelectedNote(); }
     });
 
-    // ================= 儲存 / 開啟專案 (JSON) =================
     function saveProjectJSON() {
-      const data = {
-        title: document.getElementById("scoreTitle").value,
-        subtitle: document.getElementById("scoreSubtitle").value,
-        composer: document.getElementById("scoreComposer").value,
-        bpm: document.getElementById("bpmInput").value,
-        scoreParts
-      };
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
-      a.download = `${data.title || "線上打譜專案"}.json`; a.click();
+      const data = { title: document.getElementById("scoreTitle").value, subtitle: document.getElementById("scoreSubtitle").value, composer: document.getElementById("scoreComposer").value, bpm: document.getElementById("bpmInput").value, scoreParts, systemBreaks: Array.from(systemBreaks) };
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })); a.download = `${data.title || "線上打譜專案"}.json`; a.click();
     }
     function loadProjectJSON(event) {
-      const f = event.target.files?.[0]; if (!f) return;
-      const r = new FileReader();
+      const f = event.target.files?.[0]; if (!f) return; const r = new FileReader();
       r.onload = (e) => {
         try {
           const d = JSON.parse(e.target.result);
           if (d.title) document.getElementById("scoreTitle").value = d.title;
-          if (d.subtitle) document.getElementById("scoreSubtitle").value = d.subtitle;
-          if (d.composer) document.getElementById("scoreComposer").value = d.composer;
+          if (d.subtitle !== undefined) document.getElementById("scoreSubtitle").value = d.subtitle;
+          if (d.composer !== undefined) document.getElementById("scoreComposer").value = d.composer;
           if (d.bpm) document.getElementById("bpmInput").value = d.bpm;
-          if (Array.isArray(d.scoreParts)) { scoreParts = d.scoreParts; selP = 0; selS = 0; selM = 0; selN = -1; renderScore(); }
+          if (Array.isArray(d.scoreParts)) { scoreParts = d.scoreParts; systemBreaks = new Set(d.systemBreaks || []); selP = 0; selS = 0; selM = 0; selN = -1; renderScore(); }
         } catch (err) { alert("專案讀取失敗：" + err.message); }
       };
       r.readAsText(f, "UTF-8"); event.target.value = "";
     }
 
-    // ================= 匯入 / 匯出 MusicXML & PNG =================
     function importMusicXML(event) {
-      const f = event.target.files?.[0]; if (!f) return;
-      const r = new FileReader();
+      const f = event.target.files?.[0]; if (!f) return; const r = new FileReader();
       r.onload = (e) => {
         try {
           const doc = new DOMParser().parseFromString(e.target.result, "application/xml");
-          const title = doc.querySelector("work-title")?.textContent?.trim();
-          if (title) document.getElementById("scoreTitle").value = title;
-          const partNames = {};
-          doc.querySelectorAll("part-list > score-part").forEach(sp => partNames[sp.getAttribute("id")] = sp.querySelector("part-name")?.textContent?.trim() || "Instrument");
+          const title = doc.querySelector("work-title")?.textContent?.trim(); if (title) document.getElementById("scoreTitle").value = title;
+          const partNames = {}; doc.querySelectorAll("part-list > score-part").forEach(sp => partNames[sp.getAttribute("id")] = sp.querySelector("part-name")?.textContent?.trim() || "Instrument");
           const parsedParts = [];
           doc.querySelectorAll("part").forEach((pEl, idx) => {
             const pName = partNames[pEl.getAttribute("id")] || `Part ${idx+1}`;
-            const isGrand = pEl.querySelector("staves")?.textContent === "2" || /piano/i.test(pName);
+            const isGrand = pEl.querySelector("staves")?.textContent === "2" || /piano|keyboard|organ/i.test(pName);
             const staves = isGrand ? [{ clef: "treble", measures: [] }, { clef: "bass", measures: [] }] : [{ clef: "treble", measures: [] }];
             let div = 1, num = 4, den = 4, key = 0;
             pEl.querySelectorAll(":scope > measure").forEach((mEl, mIdx) => {
@@ -982,14 +909,10 @@
                 if (ch.tagName === "direction") { const dn = ch.querySelector("dynamics"); if (dn?.firstElementChild) pDyn = dn.firstElementChild.tagName; }
                 else if (ch.tagName === "note") {
                   const sIdx = isGrand && ch.querySelector("staff")?.textContent === "2" ? 1 : 0;
-                  const targetM = staves[sIdx].measures[mIdx];
-                  const isRest = !!ch.querySelector("rest"), isChord = !!ch.querySelector("chord");
-                  const step = ch.querySelector("pitch > step")?.textContent || "G";
-                  const oct = ch.querySelector("pitch > octave")?.textContent || "4";
-                  const alter = parseInt(ch.querySelector("pitch > alter")?.textContent || "0", 10);
+                  const targetM = staves[sIdx].measures[mIdx], isRest = !!ch.querySelector("rest"), isChord = !!ch.querySelector("chord");
+                  const step = ch.querySelector("pitch > step")?.textContent || "G", oct = ch.querySelector("pitch > octave")?.textContent || "4", alter = parseInt(ch.querySelector("pitch > alter")?.textContent || "0", 10);
                   if (isChord && targetM.notes.length) { targetM.notes[targetM.notes.length - 1].pitches.push({ stepKey: step + oct, acc: alter === 1 ? "#" : alter === -1 ? "b" : "" }); return; }
-                  const type = ch.querySelector("type")?.textContent?.trim() || "quarter";
-                  const beats = Number((parseFloat(ch.querySelector("duration")?.textContent || div) / div).toFixed(4));
+                  const type = ch.querySelector("type")?.textContent?.trim() || "quarter", beats = Number((parseFloat(ch.querySelector("duration")?.textContent || div) / div).toFixed(4));
                   targetM.notes.push({ numKey: TYPE_TO_NUM[type] || 5, type, beats, dotted: !!ch.querySelector("dot"), pitches: [{ stepKey: step + oct, acc: alter === 1 ? "#" : alter === -1 ? "b" : "" }], isRest, hidden: false, tie: false, triplet: false, breakBeam: false, articulation: "", dynamic: pDyn, lyric: ch.querySelector("lyric > text")?.textContent || "" });
                   pDyn = "";
                 }
@@ -1008,15 +931,12 @@
       const composer = document.getElementById("scoreComposer").value || "";
       const pList = scoreParts.map((p, i) => `    <score-part id="P${i+1}"><part-name>${p.name}</part-name></score-part>`).join("\n");
       const partsXml = scoreParts.map((p, pIdx) => {
-        const mLen = p.staves[0].measures.length;
-        let mXml = "";
+        const mLen = p.staves[0].measures.length; let mXml = "";
         for (let m = 0; m < mLen; m++) {
-          const m0 = p.staves[0].measures[m];
-          mXml += `    <measure number="${m+1}">\n`;
+          const m0 = p.staves[0].measures[m]; mXml += `    <measure number="${m+1}">\n`;
           if (m === 0) {
             mXml += `      <attributes><divisions>16</divisions><key><fifths>${m0.keyFifths}</fifths></key><time><beats>${m0.num}</beats><beat-type>${m0.den}</beat-type></time>`;
-            if (p.isGrand) mXml += `<staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef>`;
-            else mXml += `<clef><sign>G</sign><line>2</line></clef>`;
+            mXml += p.isGrand ? `<staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef>` : `<clef><sign>${p.staves[0].clef === "bass" ? "F" : "G"}</sign><line>${p.staves[0].clef === "bass" ? "4" : "2"}</line></clef>`;
             mXml += `</attributes>\n`;
           }
           p.staves.forEach((st, sIdx) => {
@@ -1042,26 +962,21 @@
       const a = document.createElement("a"); a.download = `${document.getElementById("scoreTitle").value || "線上打譜"}.png`; a.href = canvas.toDataURL("image/png"); a.click();
     }
 
-    // ================= 播放引擎 =================
     let playing = false, timers = [];
     function togglePlay() {
       if (playing) { playing = false; timers.forEach(t => clearTimeout(t)); timers = []; document.getElementById("playIcon").textContent = "▶"; document.getElementById("playText").textContent = "播放"; return; }
       playing = true; document.getElementById("playIcon").textContent = "⏹"; document.getElementById("playText").textContent = "停止";
-      const beatSec = 60 / (parseInt(document.getElementById("bpmInput").value, 10) || 100);
-      let maxOff = 0;
+      const beatSec = 60 / (parseInt(document.getElementById("bpmInput").value, 10) || 100); let maxOff = 0;
       scoreParts.forEach((p, pIdx) => p.staves.forEach((st, sIdx) => {
         let off = 0, vel = DYN_VELOCITY.mf;
         st.measures.forEach((m, mIdx) => {
-          if (m.notes.length === 0) { off += getMeasureMaxBeats(m) * beatSec; return; }
+          if (!m.notes.length) { off += getMeasureMaxBeats(m) * beatSec; return; }
           m.notes.forEach((n, nIdx) => {
             if (n.dynamic && DYN_VELOCITY[n.dynamic]) vel = DYN_VELOCITY[n.dynamic];
             const dSec = n.beats * beatSec, ps = getNotePitches(n);
             timers.push(setTimeout(() => {
               if (!playing) return;
-              ps.forEach((_, k) => {
-                const el = document.getElementById(`head-${pIdx}-${sIdx}-${mIdx}-${nIdx}-${k}`);
-                if (el) { el.classList.add("note-playing"); setTimeout(() => el?.classList.remove("note-playing"), dSec * 850); }
-              });
+              ps.forEach((_, k) => { const el = document.getElementById(`head-${pIdx}-${sIdx}-${mIdx}-${nIdx}-${k}`); if (el) { el.classList.add("note-playing"); setTimeout(() => el?.classList.remove("note-playing"), dSec * 850); } });
               if (!n.isRest && !n.hidden) playChord(ps, p.inst, dSec * 0.9, vel);
             }, off * 1000));
             off += dSec;
