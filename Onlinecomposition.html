@@ -130,7 +130,8 @@
           <button onclick="setAccidental('b')" class="toolbar-btn px-2.5 py-2 rounded-lg font-bold" title="快捷鍵 -">♭ 降</button>
           <button onclick="setAccidental('n')" class="toolbar-btn px-2.5 py-2 rounded-lg font-bold">♮ 還原</button>
           <button onclick="toggleRest()" class="toolbar-btn px-2.5 py-2 rounded-lg font-bold" title="快捷鍵 R">休止</button>
-          <button onclick="toggleTie()" class="toolbar-btn px-2.5 py-2 rounded-lg font-bold" title="快捷鍵 T">⌒ 連結線</button>
+          <button onclick="toggleTie()" class="toolbar-btn px-2.5 py-2 rounded-lg font-bold text-cyan-300" title="快捷鍵 T">⌒ 連結線</button>
+          <button onclick="toggleSlur()" class="toolbar-btn px-2.5 py-2 rounded-lg font-bold text-amber-200" title="快捷鍵 S">︵ 圓滑線</button>
           <button onclick="toggleHide()" class="toolbar-btn px-2.5 py-2 rounded-lg font-bold" title="快捷鍵 H">隱藏</button>
           <button onclick="editSelectedLyric()" class="toolbar-btn px-2.5 py-2 rounded-lg font-bold">歌詞</button>
           <button onclick="deleteSelectedNote()" class="bg-rose-800 hover:bg-rose-700 text-white px-2.5 py-2 rounded-lg font-bold">刪音</button>
@@ -153,7 +154,7 @@
           <button onclick="toggleArticulation('tenuto')" class="toolbar-btn w-8 py-1 rounded-md font-black">−</button>
           <button onclick="toggleArticulation('fermata')" class="toolbar-btn w-8 py-1 rounded-md font-black">𝄐</button>
         </div>
-        <span class="text-[11px] text-slate-400 hidden md:inline">提示：按鍵盤 <strong>C / D / E / F / G / A / B</strong> 直接輸入音符</span>
+        <span class="text-[11px] text-slate-400 hidden md:inline">提示：按鍵盤 <strong>C~B</strong> 輸入音符｜<strong>T</strong> 連結線｜<strong>S</strong> 圓滑線</span>
       </div>
     </div>
 
@@ -195,15 +196,13 @@
     <div id="systemsContainer" class="space-y-8 overflow-x-auto pb-4"></div>
   </main>
 
-  <!-- 新增樂器分類彈窗（木管、銅管、弦樂、敲擊、鍵盤與人聲） -->
+  <!-- 新增樂器分類彈窗 -->
   <div id="addPartModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-5">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-black text-slate-900">新增樂器聲部</h3>
         <button onclick="closeModals()" class="text-slate-400 hover:text-slate-700 font-black text-xl">✕</button>
       </div>
-
-      <!-- 木管類 -->
       <div>
         <h4 class="text-xs font-black text-slate-500 uppercase tracking-wider mb-2">木管類 (Woodwinds)</h4>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">
@@ -215,8 +214,6 @@
           <button onclick="addPart('Alto Saxophone', 'brass', false, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">🎷 中音薩克斯風</button>
         </div>
       </div>
-
-      <!-- 銅管類 -->
       <div>
         <h4 class="text-xs font-black text-slate-500 uppercase tracking-wider mb-2">銅管類 (Brass)</h4>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
@@ -226,8 +223,6 @@
           <button onclick="addPart('Tuba', 'brass', false, 'bass')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">低音號</button>
         </div>
       </div>
-
-      <!-- 弦樂類 -->
       <div>
         <h4 class="text-xs font-black text-slate-500 uppercase tracking-wider mb-2">弦樂類 (Strings)</h4>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">
@@ -238,8 +233,6 @@
           <button onclick="addPart('Guitar', 'piano', false, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">🎸 吉他</button>
         </div>
       </div>
-
-      <!-- 敲擊類 -->
       <div>
         <h4 class="text-xs font-black text-slate-500 uppercase tracking-wider mb-2">敲擊類 (Percussion)</h4>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
@@ -249,8 +242,6 @@
           <button onclick="addPart('Drums / Perc.', 'perc', false, 'treble')" class="py-2 px-3 bg-slate-100 hover:bg-amber-600 hover:text-white rounded-xl font-bold text-left">🥁 打擊樂</button>
         </div>
       </div>
-
-      <!-- 鍵盤與人聲 -->
       <div>
         <h4 class="text-xs font-black text-slate-500 uppercase tracking-wider mb-2">鍵盤與人聲 (Keyboard & Vocals)</h4>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">
@@ -372,7 +363,6 @@
         staves: [{ clef: "treble", measures: Array.from({ length: 6 }, (_, i) => createEmptyMeasure(4, 4, 0, i === 0 ? 185 : 135)) }]
       }
     ];
-    // 換行點集合（紀錄在第幾小節後強制換行，例如 Set([3]) 表示第 4 小節結束後換行）
     let systemBreaks = new Set();
 
     let selP = 0, selS = 0, selM = 0, selN = -1, currentNumKey = 5, editingModalM = 0;
@@ -425,7 +415,7 @@
         ];
         while (remain > 0.001) {
           const u = units.find(x => x.beats <= remain + 0.001); if (!u) break;
-          mObj.notes.push({ numKey: u.numKey, type: u.type, beats: u.beats, dotted: false, pitches: [], isRest: true, hidden: false, tie: false, triplet: false, breakBeam: false, articulation: "", dynamic: "", lyric: "" });
+          mObj.notes.push({ numKey: u.numKey, type: u.type, beats: u.beats, dotted: false, pitches: [], isRest: true, hidden: false, tie: false, slur: false, triplet: false, breakBeam: false, articulation: "", dynamic: "", lyric: "" });
           remain = Number((remain - u.beats).toFixed(4));
         }
       }
@@ -479,7 +469,6 @@
       return Number(((note.dotted ? base * 1.5 : base) * (note.triplet ? 2/3 : 1)).toFixed(4));
     }
 
-    // 恢復：以英文字母 C D E F G A B 直接輸入音符！
     function inputNoteByLetter(letter) {
       const clef = scoreParts[selP].staves[selS].clef;
       const targetKey = clef === "bass"
@@ -501,7 +490,7 @@
       mObj.notes.splice(pos, 0, {
         numKey: currentNumKey, type: def.type, beats: def.beats, dotted: false,
         pitches: [{ stepKey: targetKey, acc: "" }], isRest: false, hidden: false,
-        tie: false, triplet: false, breakBeam: false, articulation: "", dynamic: "", lyric: ""
+        tie: false, slur: false, triplet: false, breakBeam: false, articulation: "", dynamic: "", lyric: ""
       });
       selN = pos;
       playChord([{ stepKey: targetKey, acc: "" }], scoreParts[selP].inst, 0.25);
@@ -527,7 +516,7 @@
         mObj.notes.push({
           numKey: currentNumKey, type: def.type, beats: def.beats, dotted: false,
           pitches: [{ stepKey: key, acc: "" }], isRest: false, hidden: false,
-          tie: false, triplet: false, breakBeam: false, articulation: "", dynamic: "", lyric: ""
+          tie: false, slur: false, triplet: false, breakBeam: false, articulation: "", dynamic: "", lyric: ""
         });
         selN = mObj.notes.length - 1;
         playChord([{ stepKey: key, acc: "" }], scoreParts[selP].inst, 0.25);
@@ -556,6 +545,7 @@
       renderScore();
     }
     function toggleTie() { const n = getActiveMeasures()[selM]?.notes[selN]; if (n && !n.isRest) { pushUndo(); n.tie = !n.tie; renderScore(); } }
+    function toggleSlur() { const n = getActiveMeasures()[selM]?.notes[selN]; if (n && !n.isRest) { pushUndo(); n.slur = !n.slur; renderScore(); } }
     function toggleHide() { const n = getActiveMeasures()[selM]?.notes[selN]; if (n) { pushUndo(); n.hidden = !n.hidden; renderScore(); } }
     function editSelectedLyric() { const n = getActiveMeasures()[selM]?.notes[selN]; if (!n || n.isRest) return; const t = prompt("輸入歌詞：", n.lyric || ""); if (t !== null) { pushUndo(); n.lyric = t; renderScore(); } }
     function deleteSelectedNote() { const mList = getActiveMeasures()[selM]?.notes; if (!mList?.length) return; pushUndo(); mList.splice(selN, 1); if (selN >= mList.length) selN = Math.max(0, mList.length - 1); renderScore(); }
@@ -607,13 +597,12 @@
       return best;
     }
 
-    // ================= 渲染支援「多行系統換行」的總譜 =================
+    // ================= 渲染支援「左對齊換行＋行首小節數＋升降記號防重疊＋連結線＋圓滑線」的總譜 =================
     function renderScore() {
       const container = document.getElementById("systemsContainer");
       container.innerHTML = "";
       const mCount = scoreParts[0]?.staves[0]?.measures.length || 0;
 
-      // 依 systemBreaks 將小節切分為多行系統
       const systems = [];
       let curSys = [];
       for (let m = 0; m < mCount; m++) {
@@ -626,7 +615,7 @@
 
       systems.forEach((mIndices, sysIdx) => {
         const labelW = 140, staffH = 84, staffGap = 36, grandGap = 52;
-        const rows = []; let curY = 16;
+        const rows = []; let curY = 24;
         scoreParts.forEach((part, pIdx) => {
           part.staves.forEach((staff, sIdx) => {
             rows.push({ pIdx, sIdx, part, staff, yOffset: curY });
@@ -639,7 +628,7 @@
         const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         svg.setAttribute("viewBox", `0 0 ${totalW} ${totalH}`);
         svg.setAttribute("width", totalW); svg.setAttribute("height", totalH);
-        svg.setAttribute("class", "block mx-auto");
+        svg.setAttribute("class", "block");
 
         if (rows.length) {
           const sysLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
@@ -674,6 +663,19 @@
           const w = scoreParts[0].staves[0].measures[mIdx].widthPx || 135;
           const isVeryLast = (mIdx === mCount - 1);
           const isRowStart = (localIdx === 0);
+
+          if (sysIdx > 0 && isRowStart && rows.length > 0) {
+            const mNumText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            mNumText.setAttribute("x", xCursor);
+            mNumText.setAttribute("y", rows[0].yOffset + 12);
+            mNumText.setAttribute("font-size", "12");
+            mNumText.setAttribute("font-style", "italic");
+            mNumText.setAttribute("font-weight", "bold");
+            mNumText.setAttribute("font-family", "Georgia, serif");
+            mNumText.setAttribute("fill", "#334155");
+            mNumText.textContent = mIdx + 1;
+            svg.appendChild(mNumText);
+          }
 
           scoreParts.forEach((part, pIdx) => {
             const pRows = rows.filter(r => r.pIdx === pIdx);
@@ -795,7 +797,16 @@
               pitches.forEach((p, k) => {
                 const st = steps.find(s => s.key === p.stepKey) || steps[4];
                 st.ledger.forEach(ly => { const l = document.createElementNS("http://www.w3.org/2000/svg", "line"); l.setAttribute("x1", cx - 8); l.setAttribute("y1", ly); l.setAttribute("x2", cx + 8); l.setAttribute("y2", ly); l.setAttribute("stroke", "#0f172a"); l.setAttribute("stroke-width", "1.2"); gn.appendChild(l); });
-                if (p.acc) { const a = document.createElementNS("http://www.w3.org/2000/svg", "text"); a.setAttribute("x", cx - 11); a.setAttribute("y", st.y + 4); a.setAttribute("font-size", "13"); a.textContent = p.acc === "#" ? "♯" : "♭"; gn.appendChild(a); }
+                // 修正 1：升降記號往左推開至 cx - 16，避免與音符重疊
+                if (p.acc) {
+                  const a = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                  a.setAttribute("x", cx - 16);
+                  a.setAttribute("y", st.y + 4);
+                  a.setAttribute("text-anchor", "end");
+                  a.setAttribute("font-size", "13");
+                  a.textContent = p.acc === "#" ? "♯" : "♭";
+                  gn.appendChild(a);
+                }
                 const h = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
                 h.setAttribute("id", `head-${pIdx}-${sIdx}-${mIdx}-${nIdx}-${k}`);
                 h.setAttribute("cx", cx); h.setAttribute("cy", st.y); h.setAttribute("rx", "5.2"); h.setAttribute("ry", "3.8");
@@ -805,6 +816,38 @@
                 h.addEventListener("pointerdown", (e) => { e.stopPropagation(); selP = pIdx; selS = sIdx; selM = mIdx; selN = nIdx; playChord(pitches, part.inst, 0.25); renderScore(); });
                 gn.appendChild(h);
               });
+
+              // 修正 2：補回連結線 (Tie) 繪製
+              if (n.tie) {
+                const nextMeta = noteMeta[nIdx + 1];
+                const startX = cx + 4;
+                const endX = nextMeta ? (nextMeta.cx - 4) : (w - 2);
+                const tieY = down ? (minY - 6) : (maxY + 6);
+                const curveY = down ? (tieY - 12) : (tieY + 12);
+                const tiePath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                tiePath.setAttribute("d", `M ${startX} ${tieY} Q ${(startX + endX) / 2} ${curveY} ${endX} ${tieY}`);
+                tiePath.setAttribute("fill", "none");
+                tiePath.setAttribute("stroke", "#0284c7");
+                tiePath.setAttribute("stroke-width", "1.6");
+                gn.appendChild(tiePath);
+              }
+
+              // 新增 3：繪製圓滑線 (Slur)
+              if (n.slur) {
+                const nextMeta = noteMeta[nIdx + 1];
+                const startX = cx;
+                const endX = nextMeta ? nextMeta.cx : (w - 4);
+                const slurStartY = down ? (minY - 12) : (maxY + 12);
+                const slurEndY = nextMeta ? (down ? (nextMeta.minY - 12) : (nextMeta.maxY + 12)) : slurStartY;
+                const ctrlY = down ? (Math.min(slurStartY, slurEndY) - 16) : (Math.max(slurStartY, slurEndY) + 16);
+                const slurPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                slurPath.setAttribute("d", `M ${startX} ${slurStartY} Q ${(startX + endX) / 2} ${ctrlY} ${endX} ${slurEndY}`);
+                slurPath.setAttribute("fill", "none");
+                slurPath.setAttribute("stroke", "#0f172a");
+                slurPath.setAttribute("stroke-width", "1.8");
+                slurPath.setAttribute("stroke-linecap", "round");
+                gn.appendChild(slurPath);
+              }
 
               if (n.dynamic) { const d = document.createElementNS("http://www.w3.org/2000/svg", "text"); d.setAttribute("x", cx); d.setAttribute("y", "82"); d.setAttribute("text-anchor", "middle"); d.setAttribute("font-size", "13"); d.setAttribute("font-weight", "900"); d.setAttribute("font-style", "italic"); d.textContent = n.dynamic; gn.appendChild(d); }
               if (n.articulation) { const a = document.createElementNS("http://www.w3.org/2000/svg", "text"); a.setAttribute("x", cx); a.setAttribute("y", down ? maxY + 14 : minY - 10); a.setAttribute("text-anchor", "middle"); a.setAttribute("font-size", "12"); a.setAttribute("font-weight", "bold"); a.textContent = { staccato: "•", accent: ">", tenuto: "−", fermata: "𝄐" }[n.articulation] || ""; gn.appendChild(a); }
@@ -829,7 +872,7 @@
               const def = NUM_DURATIONS[currentNumKey] || NUM_DURATIONS[5];
               if (getMeasureTotalBeats(mObj) + def.beats > maxBeats + 0.001) return;
               pushUndo(); autoFillRestsBefore(pIdx, sIdx, mIdx);
-              mObj.notes.push({ numKey: currentNumKey, type: def.type, beats: def.beats, dotted: false, pitches: [{ stepKey: nearest.key, acc: "" }], isRest: false, hidden: false, tie: false, triplet: false, breakBeam: false, articulation: "", dynamic: "", lyric: "" });
+              mObj.notes.push({ numKey: currentNumKey, type: def.type, beats: def.beats, dotted: false, pitches: [{ stepKey: nearest.key, acc: "" }], isRest: false, hidden: false, tie: false, slur: false, triplet: false, breakBeam: false, articulation: "", dynamic: "", lyric: "" });
               selP = pIdx; selS = sIdx; selM = mIdx; selN = mObj.notes.length - 1;
               playChord([{ stepKey: nearest.key, acc: "" }], part.inst, 0.25); renderScore();
             });
@@ -847,7 +890,6 @@
       el.textContent = `[${scoreParts[selP]?.name || ""}] m.${selM + 1}｜下音：${NUM_DURATIONS[currentNumKey]?.label || "四分音符"}`;
     }
 
-    // 恢復：鍵盤 C D E F G A B 英文輸入音符
     window.addEventListener("keydown", (e) => {
       if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
       const upper = e.key.toUpperCase();
@@ -862,6 +904,7 @@
       else if (e.key === ".") { e.preventDefault(); toggleDot(); }
       else if (upper === "R") { e.preventDefault(); toggleRest(); }
       else if (upper === "T") { e.preventDefault(); toggleTie(); }
+      else if (upper === "S") { e.preventDefault(); toggleSlur(); }
       else if (upper === "H") { e.preventDefault(); toggleHide(); }
       else if (e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); deleteSelectedNote(); }
     });
@@ -913,7 +956,9 @@
                   const step = ch.querySelector("pitch > step")?.textContent || "G", oct = ch.querySelector("pitch > octave")?.textContent || "4", alter = parseInt(ch.querySelector("pitch > alter")?.textContent || "0", 10);
                   if (isChord && targetM.notes.length) { targetM.notes[targetM.notes.length - 1].pitches.push({ stepKey: step + oct, acc: alter === 1 ? "#" : alter === -1 ? "b" : "" }); return; }
                   const type = ch.querySelector("type")?.textContent?.trim() || "quarter", beats = Number((parseFloat(ch.querySelector("duration")?.textContent || div) / div).toFixed(4));
-                  targetM.notes.push({ numKey: TYPE_TO_NUM[type] || 5, type, beats, dotted: !!ch.querySelector("dot"), pitches: [{ stepKey: step + oct, acc: alter === 1 ? "#" : alter === -1 ? "b" : "" }], isRest, hidden: false, tie: false, triplet: false, breakBeam: false, articulation: "", dynamic: pDyn, lyric: ch.querySelector("lyric > text")?.textContent || "" });
+                  const hasTie = !!ch.querySelector('tie[type="start"]');
+                  const hasSlur = !!ch.querySelector('notations > slur[type="start"]');
+                  targetM.notes.push({ numKey: TYPE_TO_NUM[type] || 5, type, beats, dotted: !!ch.querySelector("dot"), pitches: [{ stepKey: step + oct, acc: alter === 1 ? "#" : alter === -1 ? "b" : "" }], isRest, hidden: false, tie: hasTie, slur: hasSlur, triplet: false, breakBeam: false, articulation: "", dynamic: pDyn, lyric: ch.querySelector("lyric > text")?.textContent || "" });
                   pDyn = "";
                 }
               });
@@ -945,7 +990,7 @@
               const dur = Math.round(n.beats * 16);
               if (n.isRest) mXml += `      <note><rest/><duration>${dur}</duration><type>${n.type}</type>${p.isGrand ? `<staff>${sIdx+1}</staff>` : ""}</note>\n`;
               else getNotePitches(n).forEach((pt, k) => {
-                mXml += `      <note>${k > 0 ? "<chord/>" : ""}<pitch><step>${pt.stepKey[0]}</step>${pt.acc === "#" ? "<alter>1</alter>" : pt.acc === "b" ? "<alter>-1</alter>" : ""}<octave>${pt.stepKey.slice(-1)}</octave></pitch><duration>${dur}</duration><type>${n.type}</type>${p.isGrand ? `<staff>${sIdx+1}</staff>` : ""}</note>\n`;
+                mXml += `      <note>${k > 0 ? "<chord/>" : ""}<pitch><step>${pt.stepKey[0]}</step>${pt.acc === "#" ? "<alter>1</alter>" : pt.acc === "b" ? "<alter>-1</alter>" : ""}<octave>${pt.stepKey.slice(-1)}</octave></pitch><duration>${dur}</duration>${n.tie && k === 0 ? '<tie type="start"/>' : ''}<type>${n.type}</type>${n.slur && k === 0 ? '<notations><slur type="start"/></notations>' : ''}${p.isGrand ? `<staff>${sIdx+1}</staff>` : ""}</note>\n`;
               });
             });
           });
